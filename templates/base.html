@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}Qumqo'rg'on Ustalar{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#eef7ff', 100: '#d9edff', 200: '#bce0ff',
+                            300: '#8ecdff', 400: '#53b1ff', 500: '#2b8fff',
+                            600: '#1470f5', 700: '#0d5ae1', 800: '#1149b6', 900: '#14408f',
+                        },
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.5s ease-out forwards',
+                        'fade-in': 'fadeIn 0.4s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16,1,0.3,1) forwards',
+                        'scale-in': 'scaleIn 0.3s ease-out forwards',
+                        'pulse-slow': 'pulse 3s ease-in-out infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeUp: { '0%': { opacity: 0, transform: 'translateY(20px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                        fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+                        slideUp: { '0%': { opacity: 0, transform: 'translateY(30px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                        scaleIn: { '0%': { opacity: 0, transform: 'scale(0.9)' }, '100%': { opacity: 1, transform: 'scale(1)' } },
+                        shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-6px)' } },
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        * { -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--tg-theme-bg-color, #f0f4ff);
+            color: var(--tg-theme-text-color, #0f172a);
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(255,255,255,0.72);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.35);
+        }
+        .glass-dark {
+            background: rgba(15,23,42,0.75);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+        }
+        .gradient-mesh {
+            background:
+                radial-gradient(ellipse at 20% 0%, rgba(43,143,255,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 100%, rgba(139,92,246,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(16,185,129,0.06) 0%, transparent 70%);
+        }
+        .card-hover {
+            transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s ease;
+        }
+        .card-hover:active {
+            transform: scale(0.97);
+        }
+        @media (hover: hover) {
+            .card-hover:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 40px -8px rgba(43,143,255,0.18);
+            }
+        }
+        .rating-star { color: #d1d5db; }
+        .rating-star.active { color: #f59e0b; }
+        .btn-primary {
+            background: linear-gradient(135deg, #2b8fff 0%, #0d5ae1 100%);
+            box-shadow: 0 4px 15px -3px rgba(43,143,255,0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 8px -2px rgba(43,143,255,0.3); }
+        .btn-accent {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 4px 15px -3px rgba(245,158,11,0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-accent:active { transform: scale(0.97); }
+        .stagger > *:nth-child(1) { animation-delay: 0.03s; }
+        .stagger > *:nth-child(2) { animation-delay: 0.06s; }
+        .stagger > *:nth-child(3) { animation-delay: 0.09s; }
+        .stagger > *:nth-child(4) { animation-delay: 0.12s; }
+        .stagger > *:nth-child(5) { animation-delay: 0.15s; }
+        .stagger > *:nth-child(6) { animation-delay: 0.18s; }
+        .stagger > *:nth-child(7) { animation-delay: 0.21s; }
+        .stagger > *:nth-child(8) { animation-delay: 0.24s; }
+        .stagger > *:nth-child(9) { animation-delay: 0.27s; }
+        .stagger > *:nth-child(10) { animation-delay: 0.30s; }
+        .toast-enter { animation: slideUp 0.35s cubic-bezier(0.16,1,0.3,1) forwards; }
+        input, select, textarea {
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        ::-webkit-scrollbar { width: 0; height: 0; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen gradient-mesh">
+
+    {% if messages %}
+    <div class="fixed top-0 left-0 right-0 z-[100] px-4 pt-3 pointer-events-none">
+        {% for message in messages %}
+        <div class="toast-enter pointer-events-auto mb-2 p-4 rounded-2xl text-sm font-semibold shadow-2xl flex items-center gap-3 max-w-lg mx-auto
+            {% if message.tags == 'success' %}bg-emerald-500 text-white
+            {% elif message.tags == 'error' %}bg-red-500 text-white
+            {% elif message.tags == 'info' %}bg-brand-600 text-white
+            {% else %}bg-gray-800 text-white{% endif %}"
+            onclick="this.style.opacity=0;setTimeout(()=>this.remove(),300)">
+            {% if message.tags == 'success' %}<span class="text-lg">&#10003;</span>
+            {% elif message.tags == 'error' %}<span class="text-lg">&#10007;</span>
+            {% else %}<span class="text-lg">&#8505;</span>{% endif %}
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="max-w-lg mx-auto px-4 pt-2 pb-24">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+        if (tg) { tg.ready(); tg.expand(); }
+        function getTelegramId() {
+            try { return tg?.initDataUnsafe?.user?.id || null; } catch { return null; }
+        }
+        document.querySelectorAll('[data-toast]').forEach(el => {
+            setTimeout(() => { el.style.opacity = 0; setTimeout(() => el.remove(), 300); }, 4000);
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
