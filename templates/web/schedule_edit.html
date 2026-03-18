@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Ish jadvali{% endblock %}
+
+{% block content %}
+<div class="flex items-center gap-3 pt-3 pb-1 animate-fade-in">
+    <a href="{% url 'profile' profile_user.telegram_id %}"
+       class="w-10 h-10 glass rounded-xl flex items-center justify-center text-gray-500 hover:text-brand-600 transition card-hover">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+    </a>
+    <span class="text-sm text-gray-400 font-500">Ish jadvalini tahrirlash</span>
+</div>
+
+<div class="glass rounded-3xl p-5 mt-3 animate-fade-up">
+    <div class="flex items-center gap-2 mb-5">
+        <div class="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-700 rounded-xl flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <div>
+            <h1 class="text-lg font-800 text-gray-900">Bosh vaqtlar</h1>
+            <p class="text-xs text-gray-400">Har bir kun uchun soatlarni kiriting</p>
+        </div>
+    </div>
+
+    <form method="post" action="{% url 'schedule_edit' profile_user.telegram_id %}" class="space-y-3">
+        {% with days="mon:Dushanba,tue:Seshanba,wed:Chorshanba,thu:Payshanba,fri:Juma,sat:Shanba,sun:Yakshanba" %}
+        {% for day_pair in days|cut:" " %}
+        {% with day_code=day_pair|truncatechars_html:3 %}
+        {% endwith %}
+        {% endfor %}
+        {% endwith %}
+
+        {% for code_label in "mon:Dushanba,tue:Seshanba,wed:Chorshanba,thu:Payshanba,fri:Juma,sat:Shanba,sun:Yakshanba" %}
+        {% endfor %}
+
+        <div class="flex items-center gap-3">
+            <span class="w-24 text-sm font-600 text-gray-700 shrink-0">Dushanba</span>
+            <input type="text" name="schedule_mon" placeholder="09:00-18:00" value="{{ master_profile.schedule.mon|default:'' }}"
+                class="flex-1 bg-gray-50/80 border-0 rounded-xl p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50">
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="w-24 text-sm font-600 text-gray-700 shrink-0">Seshanba</span>
+            <input type="text" name="schedule_tue" placeholder="09:00-18:00" value="{{ master_profile.schedule.tue|default:'' }}"
+                class="flex-1 bg-gray-50/80 border-0 rounded-xl p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50">
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="w-24 text-sm font-600 text-gray-700 shrink-0">Chorshanba</span>
+            <input type="text" name="schedule_wed" placeholder="09:00-18:00" value="{{ master_profile.schedule.wed|default:'' }}"
+                class="flex-1 bg-gray-50/80 border-0 rounded-xl p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50">
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="w-24 text-sm font-600 text-gray-700 shrink-0">Payshanba</span>
+            <input type="text" name="schedule_thu" placeholder="09:00-18:00" value="{{ master_profile.schedule.thu|default:'' }}"
+                class="flex-1 bg-gray-50/80 border-0 rounded-xl p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50">
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="w-24 text-sm font-600 text-gray-700 shrink-0">Juma</span>
+            <input type="text" name="schedule_fri" placeholder="09:00-18:00" value="{{ master_profile.schedule.fri|default:'' }}"
+                class="flex-1 bg-gray-50/80 border-0 rounded-xl p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50">
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="w-24 text-sm font-600 text-gray-700 shrink-0">Shanba</span>
+            <input type="text" name="schedule_sat" placeholder="09:00-14:00" value="{{ master_profile.schedule.sat|default:'' }}"
+                class="flex-1 bg-gray-50/80 border-0 rounded-xl p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50">
+        </div>
+        <div class="flex items-center gap-3">
+            <span class="w-24 text-sm font-600 text-gray-700 shrink-0">Yakshanba</span>
+            <input type="text" name="schedule_sun" placeholder="Dam olish" value="{{ master_profile.schedule.sun|default:'' }}"
+                class="flex-1 bg-gray-50/80 border-0 rounded-xl p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50">
+        </div>
+
+        <p class="text-[10px] text-gray-400 mt-2">Bo'sh qoldirgan kuningiz ko'rsatilmaydi</p>
+
+        <button type="submit" class="btn-primary w-full text-white font-700 py-4 rounded-xl text-sm flex items-center justify-center gap-2 mt-2">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Saqlash
+        </button>
+    </form>
+</div>
+{% endblock %}

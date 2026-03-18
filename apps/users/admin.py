@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import User, Category, MasterProfile
+from .models import User, Category, MasterProfile, PortfolioItem, Shop, ShopReview, Payment
 
 
 @admin.register(User)
@@ -17,12 +17,41 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'icon_slug', 'sort_order', 'color')
-    list_editable = ('sort_order', 'color')
+    list_display = ('name', 'icon_slug', 'sort_order', 'color', 'price_unit')
+    list_editable = ('sort_order', 'color', 'price_unit')
 
 
 @admin.register(MasterProfile)
 class MasterProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'category', 'experience_years', 'rating', 'completed_orders', 'application_status')
+    list_display = ('user', 'category', 'experience_years', 'rating', 'completed_orders', 'price_per_unit', 'application_status')
     list_filter = ('application_status', 'category')
-    list_editable = ('application_status',)
+    list_editable = ('application_status', 'rating', 'price_per_unit')
+
+
+class PortfolioItemInline(admin.TabularInline):
+    model = PortfolioItem
+    extra = 1
+
+
+@admin.register(PortfolioItem)
+class PortfolioItemAdmin(admin.ModelAdmin):
+    list_display = ('master', 'caption', 'is_video', 'created_at')
+    list_filter = ('is_video',)
+
+
+@admin.register(Shop)
+class ShopAdmin(admin.ModelAdmin):
+    list_display = ('name', 'address', 'phone', 'latitude', 'longitude')
+    search_fields = ('name', 'address')
+
+
+@admin.register(ShopReview)
+class ShopReviewAdmin(admin.ModelAdmin):
+    list_display = ('shop', 'user', 'rating', 'created_at')
+    list_filter = ('rating',)
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ('master', 'amount', 'payment_type', 'is_paid', 'created_at')
+    list_filter = ('payment_type', 'is_paid')

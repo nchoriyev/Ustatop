@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Top ustalar{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="pt-4 pb-3 animate-fade-in">
+    <h1 class="text-2xl font-900 bg-gradient-to-r from-amber-500 to-orange-500 bg-clip-text text-transparent">Top ustalar</h1>
+    <p class="text-xs text-gray-400 mt-1">Eng yaxshi reytingga ega ustalar</p>
+</div>
+
+<!-- Filters -->
+<div class="flex gap-2 mb-4 animate-fade-up overflow-x-auto pb-2 -mx-4 px-4" style="animation-delay:.05s">
+    <a href="{% url 'top_masters' %}{% if selected_location %}?location={{ selected_location }}{% endif %}"
+       class="shrink-0 px-4 py-2 rounded-xl text-xs font-600 transition {% if not selected_category %}bg-brand-600 text-white{% else %}glass text-gray-600{% endif %}">
+        Barchasi
+    </a>
+    {% for cat in categories %}
+    <a href="{% url 'top_masters' %}?category={{ cat.id }}{% if selected_location %}&location={{ selected_location }}{% endif %}"
+       class="shrink-0 px-4 py-2 rounded-xl text-xs font-600 transition {% if selected_category == cat.id|stringformat:'d' %}bg-brand-600 text-white{% else %}glass text-gray-600{% endif %}">
+        {{ cat.icon_slug }} {{ cat.name }}
+    </a>
+    {% endfor %}
+</div>
+
+<!-- Location Filter -->
+<div class="mb-4 animate-fade-up" style="animation-delay:.08s">
+    <form method="get" action="{% url 'top_masters' %}" class="flex gap-2">
+        {% if selected_category %}
+        <input type="hidden" name="category" value="{{ selected_category }}">
+        {% endif %}
+        <input type="text" name="location" value="{{ selected_location }}" placeholder="Hudud bo'yicha qidirish..."
+            class="flex-1 bg-gray-50/80 border-0 rounded-xl p-3 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 transition glass">
+        <button type="submit" class="shrink-0 w-11 h-11 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </button>
+    </form>
+</div>
+
+<!-- Masters List -->
+<div class="space-y-3 stagger">
+    {% for master in masters %}
+    <a href="{% url 'master_detail' master.pk %}"
+       class="opacity-0 animate-slide-up glass card-hover block rounded-2xl p-4 relative overflow-hidden group">
+        <div class="flex items-center gap-3.5">
+            <!-- Rank Badge -->
+            <div class="relative shrink-0">
+                {% if forloop.counter <= 3 %}
+                <div class="absolute -top-1.5 -left-1.5 w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-800 text-white z-10 shadow-md
+                    {% if forloop.counter == 1 %}bg-amber-400
+                    {% elif forloop.counter == 2 %}bg-gray-400
+                    {% else %}bg-amber-700{% endif %}">
+                    {{ forloop.counter }}
+                </div>
+                {% endif %}
+                {% if master.user.avatar %}
+                <img src="{{ master.user.avatar.url }}" alt="{{ master.user.full_name }}"
+                     class="w-14 h-14 rounded-2xl object-cover ring-2 ring-white shadow-md">
+                {% else %}
+                <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-800 text-lg shadow-md text-white"
+                     style="background: linear-gradient(135deg, {{ master.category.color }}, {{ master.category.color }}cc)">
+                    {{ master.user.initials }}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="flex-1 min-w-0">
+                <h3 class="font-700 text-[15px] text-gray-900 truncate">{{ master.user.full_name }}</h3>
+                <p class="text-[11px] text-gray-400 font-500">{{ master.category.icon_slug }} {{ master.category.name }}</p>
+                <div class="flex items-center gap-2 mt-1.5">
+                    <div class="flex items-center gap-0.5">
+                        {% for i in "12345" %}
+                        {% if forloop.counter <= master.rating %}
+                        <svg class="w-3 h-3 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        {% else %}
+                        <svg class="w-3 h-3 text-gray-200" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="text-xs font-700 text-amber-500">{{ master.rating|floatformat:1 }}</span>
+                    <span class="text-[10px] text-gray-300">|</span>
+                    <span class="text-[10px] text-gray-400 font-500">{{ master.completed_orders }} ish</span>
+                </div>
+            </div>
+
+            <div class="shrink-0 w-8 h-8 rounded-xl bg-gray-50 flex items-center justify-center group-hover:bg-brand-50 transition">
+                <svg class="w-4 h-4 text-gray-300 group-hover:text-brand-500 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </div>
+        </div>
+    </a>
+    {% empty %}
+    <div class="text-center py-16 animate-fade-in">
+        <div class="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+        <p class="text-sm text-gray-400">Natija topilmadi</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

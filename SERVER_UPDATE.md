@@ -1,122 +1,135 @@
-# Serverdagi kodni yangilash ko'rsatmalari
+# Server yangilash ko'rsatmalari (v2 — Katta yangilanish)
 
-> Bu faylda oxirgi o'zgarishlar va serverda nima qilish kerakligi yozilgan.
-> Sayt: **ustatopamiz.uz**
-> Yo'l: `/home/deploy/ustatop/Ustatop`
-
----
-
-## O'zgarishlar ro'yxati
-
-### 1. Yangi sahifalar
-- **Profil sahifasi** (`/profil/<telegram_id>/`) — foydalanuvchi profili, buyurtmalar tarixi
-- **Profil tahrirlash** (`/profil/<telegram_id>/tahrirlash/`) — avatar yuklash, ism va telefon o'zgartirish
-
-### 2. Order modeliga yangi maydonlar
-- `client_phone` — mijoz telefon raqami
-- `client_address` — mijoz manzili
-- `preferred_date` — qulay vaqt
-
-### 3. Yangi templatelar
-- `templates/web/profile.html` — profil sahifasi
-- `templates/web/profile_edit.html` — profil tahrirlash
-
-### 4. Yangilangan fayllar
-- `apps/users/views.py` — profile_view, profile_edit, create_order yangilandi
-- `apps/users/urls.py` — yangi URL'lar qo'shildi
-- `apps/orders/models.py` — yangi maydonlar
-- `apps/orders/admin.py` — admin panel yangilandi
-- `templates/base.html` — pastki navigatsiya (Bosh sahifa + Profil)
-- `templates/web/master_detail.html` — order formasi kengaytirildi
+Bu yangilanishda qo'shilgan funksiyalar:
+- Dark mode to'liq qo'llab-quvvatlash
+- Usta portfolio (rasm/video, max 15MB)
+- Profil rasm kompressiyasi (Pillow)
+- Custom Admin Panel (statistika, CRM, buyurtmalar boshqaruvi)
+- Usta ish jadvali (schedule)
+- Ish narxi kalkulyator
+- Top ustalar sahifasi (reyting, kategoriya, hudud filtri)
+- Qurilish mollari do'konlari xaritasi (Leaflet.js)
+- Buyurtma tizimi: bot notification, accept/reject, complete
+- To'lov tizimi rejasi (model tayyor, hozircha ishlamaydi)
 
 ---
 
-## Serverda bajarish kerak bo'lgan buyruqlar
-
-SSH orqali serverga kiring:
-
-```bash
-ssh deploy@YOUR_VPS_IP
-```
-
-### Agar auto-deploy (webhook) sozlangan bo'lsa:
-
-Faqat push qiling — hammasi avtomatik:
-
-```bash
-# Lokal kompyuterda:
-git add .
-git commit -m "Profil sahifasi va order formasini qo'shish"
-git push origin main
-```
-
-Webhook avtomatik ravishda quyidagilarni bajaradi:
-- `git pull`
-- `pip install -r requirements.txt`
-- `python manage.py migrate` (yangi maydonlar uchun)
-- `python manage.py collectstatic`
-- servislarni qayta ishga tushirish
-
-### Agar qo'lda yangilash kerak bo'lsa:
+## 1. Serverdagi kodni yangilash
 
 ```bash
 cd ~/ustatop/Ustatop
+
+# Yangi kodni olish
 git pull origin main
+```
 
-source venv/bin/activate
-pip install -r requirements.txt
+## 2. Yangi paketlarni o'rnatish
 
-# MUHIM: Yangi migration'larni qo'llash
+```bash
+source ../venv/bin/activate
+
+# Pillow allaqachon o'rnatilgan bo'lishi kerak, agar yo'q bo'lsa:
+pip install Pillow
+```
+
+## 3. Migratsiyalarni bajarish
+
+```bash
+python manage.py makemigrations
 python manage.py migrate
+```
 
+Bu migratsiyalar qo'shadi:
+- `PortfolioItem` — usta portfolio fayllari
+- `Shop` — qurilish mollari do'konlari
+- `ShopReview` — do'kon izohlari
+- `Payment` — to'lov rejasi modeli
+- `MasterProfile.schedule` — ish jadvali (JSONField)
+- `MasterProfile.price_per_unit` — birlik narxi
+- `Category.price_unit` — narx birligi
+- `Order.master_response` — usta javobi
+
+## 4. Media papkalarni yaratish
+
+```bash
+mkdir -p media/portfolio media/shops media/shop_reviews
+sudo chown -R deploy:www-data media/
+sudo chmod -R 775 media/
+```
+
+## 5. Statik fayllarni yig'ish
+
+```bash
 python manage.py collectstatic --noinput
+```
 
+## 6. Xizmatlarni qayta ishga tushirish
+
+```bash
 sudo systemctl restart ustatop
 sudo systemctl restart ustatop-bot
 ```
 
----
+## 7. Nginx konfiguratsiyasi
 
-## Media fayllar (avatar yuklash)
+Agar yangi xarita (Leaflet.js) sahifalari ishlamasa, Nginx konfiguratsiyasida CSP headerlari bo'lsa, quyidagilarni ruxsat berish kerak:
+- `unpkg.com` (Leaflet CSS/JS)
+- `tile.openstreetmap.org` (xarita tile'lari)
 
-Avatar yuklash ishlashi uchun `media/` papkasiga yozish huquqi bo'lishi kerak:
+## 8. Admin foydalanuvchini sozlash
 
-```bash
-mkdir -p ~/ustatop/Ustatop/media/avatars
-chmod -R 775 ~/ustatop/Ustatop/media
-chown -R deploy:www-data ~/ustatop/Ustatop/media
-```
-
-Nginx `media/` papkasini serve qilishi kerak (avvalgi nginx.conf da allaqachon bor):
-
-```nginx
-location /media/ {
-    alias /home/deploy/ustatop/Ustatop/media/;
-    expires 7d;
-}
-```
-
----
-
-## Tekshirish
-
-Yangilanishdan so'ng tekshiring:
+Admin panelga kirish uchun foydalanuvchini ADMIN qilish kerak:
 
 ```bash
-# Servislar ishlayaptimi
-sudo systemctl status ustatop
-sudo systemctl status ustatop-bot
-
-# Migration qo'llanganmi
-cd ~/ustatop/Ustatop && source venv/bin/activate
-python manage.py showmigrations orders
-
-# Sayt ishlayaptimi
-curl -I https://ustatopamiz.uz
+python manage.py shell
 ```
 
-Brauzerda tekshiring:
-- `https://ustatopamiz.uz` — bosh sahifa (pastki navda Profil tugmasi)
-- Telegram botda /start bosing, keyin WebApp oching
-- Profil sahifasiga kiring, rasm yuklang
-- Ustaning sahifasiga kirib buyurtma bering (telefon, manzil so'raladi)
+```python
+from apps.users.models import User
+user = User.objects.get(telegram_id=YOUR_TELEGRAM_ID)
+user.user_type = 'ADMIN'
+user.is_staff = True
+user.save()
+```
+
+Shundan keyin bosh sahifada "Admin panel" tugmasi paydo bo'ladi.
+
+## 9. Do'konlar qo'shish (Django Admin)
+
+```
+https://ustatopamiz.uz/admin/
+```
+
+Users > Shops bo'limiga kirib, Qumqo'rg'on tumanidagi do'konlarni qo'shing:
+- Nomi
+- Manzil
+- Telefon
+- Latitude / Longitude (Google Maps'dan oling)
+- Rasm (ixtiyoriy)
+
+## 10. Kategoriya narx birliklarini sozlash
+
+Django Admin > Categories > har bir kategoriyaga `price_unit` qo'shing:
+- Kafelchi: `m2`
+- Elektrik: `soat`
+- Bo'yoqchi: `m2`
+- va h.k.
+
+Ustalar o'z narxlarini profilda belgilaydi, kalkulyator avtomatik ishlaydi.
+
+## 11. Tekshirish
+
+Yangilanishdan keyin quyidagi sahifalarni tekshiring:
+- `/` — Bosh sahifa (admin tugmasi ko'rinishi)
+- `/top-ustalar/` — Top ustalar sahifasi
+- `/dokonlar/` — Do'konlar xaritasi
+- `/profil/YOUR_TG_ID/` — Profil sahifasi (portfolio yuklash, ish jadvali)
+- `/panel/?tg_id=YOUR_TG_ID` — Admin panel
+
+## 12. Loglarni tekshirish
+
+```bash
+sudo journalctl -u ustatop -n 50 --no-pager
+sudo journalctl -u ustatop-bot -n 50 --no-pager
+tail -f /var/log/ustatop/error.log
+```

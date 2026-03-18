@@ -26,6 +26,7 @@ class Order(models.Model):
     client_phone = models.CharField(max_length=20, blank=True, default='', verbose_name='Telefon raqam')
     client_address = models.CharField(max_length=500, blank=True, default='', verbose_name='Manzil')
     preferred_date = models.CharField(max_length=100, blank=True, default='', verbose_name='Qulay vaqt')
+    master_response = models.TextField(blank=True, default='', verbose_name='Usta javobi')
     status = models.CharField(
         max_length=10,
         choices=Status.choices,

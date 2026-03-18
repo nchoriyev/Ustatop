@@ -9,15 +9,12 @@
     .photo-card:active { transform: scale(0.96); }
     .stat-card { transition: transform 0.2s ease; }
     .stat-card:active { transform: scale(0.95); }
-    .skill-tag {
-        animation: scaleIn 0.3s ease-out forwards;
-        opacity: 0;
-    }
+    .skill-tag { animation: scaleIn 0.3s ease-out forwards; opacity: 0; }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Back Button -->
+<!-- Back -->
 <div class="flex items-center gap-3 pt-3 pb-1 animate-fade-in">
     <a href="{% url 'master_list' profile.category.id %}"
        class="w-10 h-10 glass rounded-xl flex items-center justify-center text-gray-500 hover:text-brand-600 transition card-hover">
@@ -26,13 +23,10 @@
     <span class="text-sm text-gray-400 font-500">{{ profile.category.icon_slug }} {{ profile.category.name }}</span>
 </div>
 
-<!-- Profile Hero Card -->
+<!-- Profile Hero -->
 <div class="glass rounded-3xl p-5 mt-3 relative overflow-hidden animate-fade-up">
     <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full opacity-10" style="background: {{ profile.category.color }}"></div>
-    <div class="absolute -bottom-20 -left-20 w-48 h-48 rounded-full opacity-5 bg-violet-500"></div>
-
     <div class="relative flex items-start gap-4">
-        <!-- Avatar Large -->
         <div class="relative shrink-0">
             {% if profile.user.avatar %}
             <img src="{{ profile.user.avatar.url }}" alt="{{ profile.user.full_name }}"
@@ -49,13 +43,9 @@
             </div>
             {% endif %}
         </div>
-
-        <!-- Name & Meta -->
         <div class="flex-1 min-w-0 pt-1">
             <h1 class="text-xl font-800 text-gray-900 leading-tight">{{ profile.user.full_name }}</h1>
             <p class="text-sm text-gray-500 font-500 mt-0.5">{{ profile.category.icon_slug }} {{ profile.category.name }}</p>
-
-            <!-- Rating Row -->
             <div class="flex items-center gap-2 mt-2">
                 <div class="flex items-center">
                     {% for i in "12345" %}
@@ -68,7 +58,6 @@
                 </div>
                 <span class="text-sm font-700 text-amber-500">{{ profile.rating|floatformat:1 }}</span>
             </div>
-
             {% if profile.location_subdistrict %}
             <div class="flex items-center gap-1.5 mt-2 text-xs text-gray-400 font-500">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -79,7 +68,7 @@
     </div>
 </div>
 
-<!-- Stats Cards -->
+<!-- Stats -->
 <div class="grid grid-cols-3 gap-2.5 mt-3 animate-fade-up" style="animation-delay:.08s">
     <div class="stat-card glass rounded-2xl p-3.5 text-center">
         <div class="text-2xl font-900 bg-gradient-to-br from-brand-600 to-brand-400 bg-clip-text text-transparent">{{ profile.experience_years }}</div>
@@ -118,9 +107,66 @@
 </div>
 {% endif %}
 
-<!-- Work Photos / Portfolio -->
-{% if profile.work_photos %}
-<div class="mt-3 animate-fade-up" style="animation-delay:.2s">
+<!-- Schedule -->
+{% if profile.schedule_display %}
+<div class="glass rounded-2xl p-4 mt-3 animate-fade-up" style="animation-delay:.18s">
+    <h3 class="text-xs font-700 uppercase tracking-wider text-gray-400 mb-3">Bosh vaqtlar</h3>
+    <div class="space-y-2">
+        {% for item in profile.schedule_display %}
+        <div class="flex items-center justify-between text-sm">
+            <span class="font-600 text-gray-700">{{ item.day }}</span>
+            <span class="text-xs font-500 text-brand-600 bg-brand-50 px-2.5 py-1 rounded-lg">{{ item.time }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Price / Calculator -->
+{% if profile.price_per_unit > 0 and profile.category.price_unit %}
+<div class="glass rounded-2xl p-4 mt-3 animate-fade-up" style="animation-delay:.2s">
+    <div class="flex items-center justify-between mb-3">
+        <h3 class="text-xs font-700 uppercase tracking-wider text-gray-400">Narx</h3>
+        <a href="{% url 'calculator' profile.pk %}" class="text-xs font-600 text-brand-600 hover:underline">Kalkulyator</a>
+    </div>
+    <div class="flex items-baseline gap-1">
+        <span class="text-2xl font-900 text-gray-900">{{ profile.price_per_unit|floatformat:0 }}</span>
+        <span class="text-sm text-gray-500 font-500">so'm / {{ profile.category.price_unit }}</span>
+    </div>
+</div>
+{% endif %}
+
+<!-- Portfolio -->
+{% if portfolio %}
+<div class="mt-3 animate-fade-up" style="animation-delay:.22s">
+    <h3 class="text-xs font-700 uppercase tracking-wider text-gray-400 mb-3 px-1">Portfolio</h3>
+    <div class="flex gap-2.5 overflow-x-auto pb-2 -mx-4 px-4 snap-x snap-mandatory">
+        {% for item in portfolio %}
+        <div class="photo-card shrink-0 w-44 h-32 rounded-2xl overflow-hidden shadow-md snap-start relative">
+            {% if item.is_video %}
+            <video src="{{ item.file.url }}" class="w-full h-full object-cover" preload="metadata"></video>
+            <div class="absolute inset-0 flex items-center justify-center bg-black/20">
+                <div class="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-gray-800 ml-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                </div>
+            </div>
+            {% else %}
+            <img src="{{ item.file.url }}" alt="{{ item.caption }}" class="w-full h-full object-cover">
+            {% endif %}
+            {% if item.caption %}
+            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+                <p class="text-[10px] text-white font-500 truncate">{{ item.caption }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Work Photos (legacy) -->
+{% if profile.work_photos and not portfolio %}
+<div class="mt-3 animate-fade-up" style="animation-delay:.22s">
     <h3 class="text-xs font-700 uppercase tracking-wider text-gray-400 mb-3 px-1">Ish namunalari</h3>
     <div class="flex gap-2.5 overflow-x-auto pb-2 -mx-4 px-4 snap-x snap-mandatory">
         {% for photo in profile.work_photos %}
@@ -132,7 +178,7 @@
 </div>
 {% endif %}
 
-<!-- Contact / Phone -->
+<!-- Contact -->
 {% if profile.user.phone_number %}
 <div class="glass rounded-2xl p-4 mt-3 animate-fade-up" style="animation-delay:.24s">
     <h3 class="text-xs font-700 uppercase tracking-wider text-gray-400 mb-2">Aloqa</h3>
@@ -157,7 +203,6 @@
         <h2 class="font-700 text-[15px] text-gray-900">Buyurtma berish</h2>
     </div>
 
-    <!-- Not logged in state -->
     <div id="orderNotLogged" class="text-center py-4" style="display:none">
         <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center mx-auto mb-3">
             <svg class="w-6 h-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
@@ -166,35 +211,29 @@
         <p class="text-xs text-gray-400 mt-1">Telegram botda /start buyrug'ini bosing</p>
     </div>
 
-    <!-- Order form -->
     <form method="post" action="{% url 'create_order' profile.pk %}" id="orderForm" style="display:none" class="space-y-3">
         <input type="hidden" name="telegram_id" id="order_tg_id" value="">
-
         <div>
             <label class="text-xs font-600 text-gray-500 mb-1 block">Nima qilish kerak? *</label>
             <textarea name="description" rows="3" required
                 placeholder="Muammoni batafsil ta'riflang..."
                 class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 resize-none transition"></textarea>
         </div>
-
         <div>
             <label class="text-xs font-600 text-gray-500 mb-1 block">Telefon raqamingiz *</label>
             <input type="tel" name="client_phone" required placeholder="+998 90 123 45 67" id="order_phone"
                 class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 transition">
         </div>
-
         <div>
             <label class="text-xs font-600 text-gray-500 mb-1 block">Manzil *</label>
             <input type="text" name="client_address" required placeholder="Tuman, ko'cha, uy raqami"
                 class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 transition">
         </div>
-
         <div>
             <label class="text-xs font-600 text-gray-500 mb-1 block">Qulay vaqt</label>
             <input type="text" name="preferred_date" placeholder="Masalan: Ertaga ertalab, 15-mart"
                 class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 transition">
         </div>
-
         <button type="submit"
             class="btn-primary w-full text-white font-700 py-3.5 rounded-xl text-sm mt-1 flex items-center justify-center gap-2">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
