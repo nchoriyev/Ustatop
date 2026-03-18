@@ -149,20 +149,54 @@
 {% endif %}
 
 <!-- Order Form -->
-<div class="glass rounded-2xl p-5 mt-3 animate-fade-up" style="animation-delay:.28s">
+<div class="glass rounded-2xl p-5 mt-3 animate-fade-up" style="animation-delay:.28s" id="orderSection">
     <div class="flex items-center gap-2 mb-4">
         <div class="w-8 h-8 rounded-lg bg-brand-50 flex items-center justify-center">
             <svg class="w-4 h-4 text-brand-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
         </div>
         <h2 class="font-700 text-[15px] text-gray-900">Buyurtma berish</h2>
     </div>
-    <form method="post" action="{% url 'create_order' profile.pk %}">
+
+    <!-- Not logged in state -->
+    <div id="orderNotLogged" class="text-center py-4" style="display:none">
+        <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+        </div>
+        <p class="text-sm font-600 text-gray-700">Buyurtma berish uchun</p>
+        <p class="text-xs text-gray-400 mt-1">Telegram botda /start buyrug'ini bosing</p>
+    </div>
+
+    <!-- Order form -->
+    <form method="post" action="{% url 'create_order' profile.pk %}" id="orderForm" style="display:none" class="space-y-3">
         <input type="hidden" name="telegram_id" id="order_tg_id" value="">
-        <textarea name="description" rows="3" required
-            placeholder="Muammoni batafsil ta'riflang: nima qilish kerak, qachon qulay..."
-            class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 resize-none transition"></textarea>
+
+        <div>
+            <label class="text-xs font-600 text-gray-500 mb-1 block">Nima qilish kerak? *</label>
+            <textarea name="description" rows="3" required
+                placeholder="Muammoni batafsil ta'riflang..."
+                class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 resize-none transition"></textarea>
+        </div>
+
+        <div>
+            <label class="text-xs font-600 text-gray-500 mb-1 block">Telefon raqamingiz *</label>
+            <input type="tel" name="client_phone" required placeholder="+998 90 123 45 67" id="order_phone"
+                class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 transition">
+        </div>
+
+        <div>
+            <label class="text-xs font-600 text-gray-500 mb-1 block">Manzil *</label>
+            <input type="text" name="client_address" required placeholder="Tuman, ko'cha, uy raqami"
+                class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 transition">
+        </div>
+
+        <div>
+            <label class="text-xs font-600 text-gray-500 mb-1 block">Qulay vaqt</label>
+            <input type="text" name="preferred_date" placeholder="Masalan: Ertaga ertalab, 15-mart"
+                class="w-full bg-gray-50/80 border-0 rounded-xl p-3.5 text-sm text-gray-800 placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-300/50 transition">
+        </div>
+
         <button type="submit"
-            class="btn-primary w-full text-white font-700 py-3.5 rounded-xl text-sm mt-3 flex items-center justify-center gap-2">
+            class="btn-primary w-full text-white font-700 py-3.5 rounded-xl text-sm mt-1 flex items-center justify-center gap-2">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
             Buyurtma yuborish
         </button>
@@ -173,6 +207,16 @@
 {% block extra_js %}
 <script>
     const tgId = getTelegramId();
-    if (tgId) document.getElementById('order_tg_id').value = tgId;
+    const orderForm = document.getElementById('orderForm');
+    const orderNotLogged = document.getElementById('orderNotLogged');
+    if (tgId) {
+        document.getElementById('order_tg_id').value = tgId;
+        orderForm.style.display = 'block';
+        {% if current_user and current_user.phone_number %}
+        document.getElementById('order_phone').value = '{{ current_user.phone_number }}';
+        {% endif %}
+    } else {
+        orderNotLogged.style.display = 'block';
+    }
 </script>
 {% endblock %}

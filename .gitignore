@@ -9,3 +9,9 @@ media/
 db.sqlite3
 staticfiles/
 venv/
+
+# Deploy fayllar serverda qo'lda sozlanadi, git pull buzmasligi kerak
+deploy/
+gunicorn.conf.py
+DEPLOY.md
+.env.example
